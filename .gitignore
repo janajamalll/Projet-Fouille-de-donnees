@@ -1,0 +1,28 @@
+venvProjetFouille/
+
+# Virtual environment
+venvProjetFouille/
+
+# Python and Jupyter cache
+__pycache__/
+.ipynb_checkpoints/
+
+
+# Unnecessary CSV files
+bonprix_products_enriched.csv
+bonprix_products_enriched - BACKUP.csv
+ca_products_without_material.csv
+pimkie_products - Copy.csv
+promod_products_backup.csv
+
+# Backup and test notebooks
+categories BackupBeforeCleaning.ipynb
+categories_testing.ipynb
+data_analysis copy.ipynb
+test.ipynb
+
+# Project documents
+Descriptif du projet.pdf
+Presentation_Fouille_Donnees_Jana_Yousra.pptx
+ProjetFouilleDeDonnee (1).pdf
+Rapport_Projet_Fouille_Donnees_Yousra_Jana.docx
