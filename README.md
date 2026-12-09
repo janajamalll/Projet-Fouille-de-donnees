@@ -6,7 +6,7 @@ Analyse exploratoire et comparative des prix et des promotions des vêtements po
 
 ## Données
 
-Le jeu de données contient 6 077 observations, réparties sur six catégories de vêtements :
+Le jeu de données contient 6 079 observations avant nettoyage et 6 077 après suppression des doublons, réparties sur six catégories de vêtements :
 
 - Jeans
 - Pantalons
@@ -27,7 +27,15 @@ Chaque observation correspond à une variante de couleur d'un modèle.
 | `bonprix_products.csv` | Données Bonprix |
 | `promod_products.csv` | Données Promod |
 | `pimkie_products.csv` | Données Pimkie |
-| `requirements.txt` | Bibliothèques nécessaires |
+| `config.toml` | Configuration des chemins, URLs et paramètres |
+| `src/clothing_pipeline/config.py` | Chargement de la configuration |
+| `src/clothing_pipeline/transform.py` | Fonctions de nettoyage |
+| `src/clothing_pipeline/kpis.py` | Calcul des indicateurs |
+| `src/clothing_pipeline/scraping.py` | Fonctions réutilisables de collecte |
+| `tests/` | Tests unitaires |
+| `pyproject.toml` | Dépendances du projet |
+| `uv.lock` | Versions des dépendances |
+| `requirements.txt` | Liste initiale des dépendances |
 | `README.txt` | Documentation détaillée du projet |
 
 ## Méthodes utilisées
@@ -41,17 +49,75 @@ Chaque observation correspond à une variante de couleur d'un modèle.
 - Test de Kruskal-Wallis.
 - Régression linéaire multiple.
 
-## Installation et exécution
+## Installation
 
-Installer les dépendances :
+Le projet a été testé avec Python 3.14.5.
+
+Cloner le dépôt :
 
 ```bash
-pip install -r requirements.txt
+git clone https://github.com/janajamalll/Projet-Fouille-de-donnees.git
+cd Projet-Fouille-de-donnees
 ```
 
-Pour reproduire la collecte des données, ouvrir et exécuter `categories.ipynb`. Une connexion Internet et Google Chrome sont nécessaires.
+Installer les dépendances avec uv :
 
-Pour reproduire uniquement l'analyse, ouvrir `data_analysis.ipynb` et exécuter les cellules dans l'ordre. Les quatre fichiers CSV nécessaires sont déjà disponibles dans le dépôt.
+```bash
+uv sync
+```
+
+## Exécution
+
+### Analyse des données
+
+Ouvrir `data_analysis.ipynb` dans VS Code, sélectionner le kernel de l'environnement `.venv` et exécuter les cellules dans l'ordre.
+
+Les quatre fichiers CSV nécessaires sont déjà disponibles dans le dépôt. Il n'est donc pas nécessaire de refaire la collecte.
+
+### Collecte des données
+
+Le notebook `categories.ipynb` contient le code original de collecte. Une connexion Internet et Google Chrome sont nécessaires.
+
+Les fonctions de scraping ont également été regroupées dans `scraping.py`. Cette version n'a pas encore été testée sur les sites en direct.
+
+## Description des données
+
+| Colonne | Description |
+|---|---|
+| `enseigne` | Nom de l'enseigne |
+| `categorie` | Catégorie du vêtement |
+| `nom_produit` | Nom du produit |
+| `prix_actuel` | Prix actuel en euros |
+| `prix_initial` | Prix initial en euros |
+| `promotion` | Présence d'une promotion |
+| `taux_reduction` | Pourcentage de réduction |
+| `matiere` | Composition textile |
+| `couleur` | Couleur du produit |
+| `tailles_disponibles` | Tailles disponibles |
+| `url_produit` | URL du produit |
+| `date_collecte` | Date de collecte |
+
+## Indicateurs
+
+- Prix moyen des vêtements.
+- Taux de promotion.
+- Réduction moyenne des produits en promotion.
+
+## Tests
+
+Exécuter les tests unitaires :
+
+```bash
+uv run python -m pytest
+```
+
+Les six tests vérifient la suppression des doublons, la normalisation des dates, la conversion des tailles et le calcul des trois indicateurs.
+
+Vérifier la qualité du code :
+
+```bash
+uv run ruff check
+```
 
 ## Documentation
 

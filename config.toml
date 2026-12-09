@@ -1,0 +1,79 @@
+# Project settings
+
+[paths]
+data_dir = "."
+ca = "ca_products.csv"
+bonprix = "bonprix_products.csv"
+promod = "promod_products.csv"
+pimkie = "pimkie_products.csv"
+
+[sources]
+ca = "https://www.c-and-a.com/fr/fr/shop"
+bonprix = "https://www.bonprix.fr/"
+promod = "https://www.promod.fr/"
+pimkie = "https://www.pimkie.fr/"
+
+[analysis]
+min_material_count = 30
+
+[scraping]
+selected_categories = [
+    "Jeans",
+    "Pantalons",
+    "Jupes",
+    "Vestes",
+    "Chemises/Blouses",
+    "T-shirts"
+]
+
+[ca_ipim_ids]
+"Jeans" = "1-1-7"
+"Pantalons" = "1-1-8"
+"Jupes" = "1-1-9"
+"Vestes" = "1-1-6"
+"Chemises/Blouses" = "1-1-3"
+"T-shirts" = "1-1-2-2"
+
+[category_urls."Jeans"]
+"C&A" = "https://www.c-and-a.com/fr/fr/shop/femme-vetements-jeans"
+Bonprix = "https://bonprix.fr/femme-vetements-jeans/c-952/"
+Promod = "https://www.promod.fr/fr-fr/jeans--plbltef6fe9aa241712a4/"
+Pimkie = "https://www.pimkie.fr/collections/jean"
+
+[category_urls."Pantalons"]
+"C&A" = "https://www.c-and-a.com/fr/fr/shop/femme-pantalons"
+Bonprix = "https://bonprix.fr/femme-vetements-pantalons/c-374/"
+Promod = "https://www.promod.fr/fr-fr/pantalons--plbltfbbb003ef079511b/"
+Pimkie = "https://www.pimkie.fr/collections/pantalon"
+
+[category_urls."Jupes"]
+"C&A" = "https://www.c-and-a.com/fr/fr/shop/femme-jupes"
+Bonprix = "https://www.bonprix.fr/femme-vetements-jupes/c-375/"
+Promod = "https://www.promod.fr/fr-fr/jupes--plblt47c0c26d62dfc49e/"
+Pimkie = "https://www.pimkie.fr/collections/jupe"
+
+[category_urls."Vestes"]
+"C&A" = "https://www.c-and-a.com/fr/fr/shop/femme-vetements-vestes"
+Bonprix = "https://bonprix.fr/femme-vetements-vestes-et-manteaux-vestes/c-1201/"
+Promod = "https://www.promod.fr/fr-fr/vestes-blousons--plblt5192759cedb3a488/"
+Pimkie = "https://www.pimkie.fr/collections/veste-et-blazer"
+
+[category_urls."Chemises/Blouses"]
+"C&A" = "https://www.c-and-a.com/fr/fr/shop/femme-vetements-chemisiers"
+Bonprix = "https://www.bonprix.fr/femme-vetements-chemisiers/c-365/"
+Promod = "https://www.promod.fr/fr-fr/chemisiers-tuniques--plblt2005c36462bedf60/"
+Pimkie = "https://www.pimkie.fr/collections/chemise-et-blouse"
+
+[category_urls."T-shirts"]
+"C&A" = "https://www.c-and-a.com/fr/fr/shop/femme-vetements-t-shirts-hauts-t-shirts"
+Bonprix = "https://www.bonprix.fr/femme-vetements-t-shirts/c-3037/"
+Promod = "https://www.promod.fr/fr-fr/top-tshirt--plblt832bd261e935bc62/"
+Pimkie = "https://www.pimkie.fr/collections/t-shirt-et-top?filter.v.availability=1&filter.p.m.clrz.famille_erp=T-Shirt"
+
+[bonprix_category_ids]
+"Jeans" = 952
+"Pantalons" = 374
+"Jupes" = 375
+"Vestes" = 1201
+"Chemises/Blouses" = 365
+"T-shirts" = 3037

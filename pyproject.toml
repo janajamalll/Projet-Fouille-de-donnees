@@ -14,3 +14,13 @@ dependencies = [
     "selenium>=4.54.0",
     "statsmodels>=0.15.0",
 ]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["*.ipynb"]
