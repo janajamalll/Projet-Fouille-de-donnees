@@ -1,12 +1,14 @@
+# Virtual environments
 venvProjetFouille/
-
-# Virtual environment
-venvProjetFouille/
+.venv/
 
 # Python and Jupyter cache
 __pycache__/
 .ipynb_checkpoints/
 
+# Secrets
+.env
+.env.*
 
 # Unnecessary CSV files
 bonprix_products_enriched.csv
