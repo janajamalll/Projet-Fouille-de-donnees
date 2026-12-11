@@ -4,9 +4,11 @@
 
 Analyse exploratoire et comparative des prix et des promotions des vêtements pour femme, à partir de données collectées par web scraping auprès de quatre enseignes : C&A, Bonprix, Promod et Pimkie.
 
+Le projet adopte une organisation modulaire afin de faciliter la réutilisation du code, la reproductibilité des analyses et l'automatisation des traitements.
+
 ## Données
 
-Le jeu de données contient 6 079 observations avant nettoyage et 6 077 après suppression des doublons, réparties sur six catégories de vêtements :
+Le jeu de données initial, collecté le 27 octobre 2026, contient 6 079 observations avant nettoyage et 6 077 après suppression des doublons, réparties sur six catégories de vêtements :
 
 - Jeans
 - Pantalons
@@ -21,33 +23,23 @@ Chaque observation correspond à une variante de couleur d'un modèle.
 
 | Fichier | Description |
 |---|---|
-| `categories.ipynb` | Collecte des données par web scraping |
-| `data_analysis.ipynb` | Nettoyage, analyse exploratoire et tests statistiques |
+| `categories.ipynb` | Notebook original de collecte des données |
+| `data_analysis.ipynb` | Analyse exploratoire, visualisations et interprétation des résultats statistiques |
 | `ca_products.csv` | Données C&A |
 | `bonprix_products.csv` | Données Bonprix |
 | `promod_products.csv` | Données Promod |
 | `pimkie_products.csv` | Données Pimkie |
 | `config.toml` | Configuration des chemins, URLs et paramètres |
 | `src/clothing_pipeline/config.py` | Chargement de la configuration |
-| `src/clothing_pipeline/transform.py` | Fonctions de nettoyage |
-| `src/clothing_pipeline/kpis.py` | Calcul des indicateurs |
 | `src/clothing_pipeline/scraping.py` | Fonctions réutilisables de collecte |
+| `src/clothing_pipeline/transform.py` | Nettoyage, normalisation et traitement des matières |
+| `src/clothing_pipeline/kpis.py` | Calcul des indicateurs |
+| `src/clothing_pipeline/analysis.py` | Fonctions d'analyses statistiques |
 | `tests/` | Tests unitaires |
-| `pyproject.toml` | Dépendances du projet |
+| `pyproject.toml` | Configuration et dépendances du projet |
 | `uv.lock` | Versions des dépendances |
 | `requirements.txt` | Liste initiale des dépendances |
 | `README.txt` | Documentation détaillée du projet |
-
-## Méthodes utilisées
-
-- Web scraping : Requests, BeautifulSoup, API et Selenium.
-- Nettoyage et harmonisation des données.
-- Analyse exploratoire des prix, promotions, matières et tailles.
-- Visualisations statistiques.
-- Corrélation de Pearson.
-- Test du Chi-deux.
-- Test de Kruskal-Wallis.
-- Régression linéaire multiple.
 
 ## Installation
 
@@ -66,19 +58,29 @@ Installer les dépendances avec uv :
 uv sync
 ```
 
-## Exécution
+## Collecte des données
 
-### Analyse des données
+La collecte repose sur différentes méthodes de web scraping utilisant Requests, BeautifulSoup, des API et Selenium.
 
-Ouvrir `data_analysis.ipynb` dans VS Code, sélectionner le kernel de l'environnement `.venv` et exécuter les cellules dans l'ordre.
+Le notebook `categories.ipynb` conserve la méthodologie originale de collecte. Les fonctions de scraping ont été regroupées dans le module `scraping.py` afin de permettre leur réutilisation indépendamment du notebook.
 
-Les quatre fichiers CSV nécessaires sont déjà disponibles dans le dépôt. Il n'est donc pas nécessaire de refaire la collecte.
+Une connexion Internet et Google Chrome sont nécessaires pour la collecte complète.
 
-### Collecte des données
+### Vérification du scraping
 
-Le notebook `categories.ipynb` contient le code original de collecte. Une connexion Internet et Google Chrome sont nécessaires.
+Les quatre fonctions de collecte ont été testées le 11 décembre 2026 sur la catégorie Jupes.
 
-Les fonctions de scraping ont également été regroupées dans `scraping.py`. Cette version n'a pas encore été testée sur les sites en direct.
+| Enseigne | Variantes collectées | Durée |
+|---|---:|---:|
+| C&A | 91 | 4,09 min |
+| Bonprix | 136 | 1,95 min |
+| Promod | 85 | 6,53 min |
+| Pimkie | 39 | 3,28 min |
+| **Total** | **351** | **15,85 min** |
+
+Les quatre fonctions ont retourné des données comportant les 12 colonnes attendues. Une erreur de connexion non bloquante a été rencontrée lors de la collecte Promod.
+
+La durée de la collecte complète et la faisabilité de son automatisation sur GitHub Actions restent à vérifier.
 
 ## Description des données
 
@@ -97,21 +99,53 @@ Les fonctions de scraping ont également été regroupées dans `scraping.py`. C
 | `url_produit` | URL du produit |
 | `date_collecte` | Date de collecte |
 
-## Indicateurs
+## Nettoyage et transformation
+
+Les fonctions de transformation sont regroupées dans `transform.py` :
+
+- Suppression des doublons.
+- Normalisation des dates.
+- Conversion des tailles disponibles en listes.
+- Normalisation des compositions textiles.
+- Extraction de la matière dominante et de son pourcentage.
+- Harmonisation des noms des matières.
+
+## Indicateurs et analyses statistiques
+
+### KPI
+
+Les indicateurs sont calculés à partir des fonctions définies dans `kpis.py` :
 
 - Prix moyen des vêtements.
 - Taux de promotion.
 - Réduction moyenne des produits en promotion.
 
-## Tests
+### Analyses statistiques
 
-Exécuter les tests unitaires :
+Les fonctions statistiques sont regroupées dans `analysis.py` :
+
+- Corrélation de Pearson.
+- Test du Khi-deux.
+- Test de Kruskal-Wallis.
+- Régression linéaire multiple.
+
+Le notebook `data_analysis.ipynb` réutilise les fonctions de transformation, de calcul des indicateurs et d'analyses statistiques, tout en conservant les visualisations et les interprétations initiales.
+
+### Exécution de l'analyse
+
+Ouvrir `data_analysis.ipynb` dans VS Code, sélectionner le kernel de l'environnement `.venv` et exécuter les cellules dans l'ordre.
+
+Les quatre fichiers CSV initiaux sont disponibles dans le dépôt. Il n'est donc pas nécessaire de refaire la collecte pour reproduire les analyses.
+
+## Tests et qualité du code
+
+Le projet contient 15 tests unitaires couvrant les transformations, les KPI et les analyses statistiques.
+
+Exécuter les tests :
 
 ```bash
 uv run python -m pytest
 ```
-
-Les six tests vérifient la suppression des doublons, la normalisation des dates, la conversion des tailles et le calcul des trois indicateurs.
 
 Vérifier la qualité du code :
 
@@ -119,9 +153,15 @@ Vérifier la qualité du code :
 uv run ruff check
 ```
 
+Vérifier le formatage :
+
+```bash
+uv run ruff format --check
+```
+
 ## Documentation
 
-Le fichier `README.txt` présente en détail la méthodologie, les étapes de collecte, les traitements, les résultats et les limites du projet.
+Le fichier `README.txt` présente en détail la méthodologie initiale, les étapes de collecte, les traitements, les résultats et les limites du projet.
 
 ## Auteurs
 
