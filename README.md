@@ -35,6 +35,11 @@ Chaque observation correspond à une variante de couleur d'un modèle.
 | `src/clothing_pipeline/transform.py` | Nettoyage, normalisation et traitement des matières |
 | `src/clothing_pipeline/kpis.py` | Calcul des indicateurs |
 | `src/clothing_pipeline/analysis.py` | Fonctions d'analyses statistiques |
+| `src/clothing_pipeline/ingest.py` | Fonctions d'ingestion des données |
+| `tests/test_ingest.py` | Tests des fonctions d'ingestion |
+| `data/frozen/` | Copies datées des données originales |
+| `data/raw/` | Données brutes des futures collectes live |
+| `data/processed/` | Données finales générées par le pipeline |
 | `tests/` | Tests unitaires |
 | `pyproject.toml` | Configuration et dépendances du projet |
 | `uv.lock` | Versions des dépendances |
@@ -81,6 +86,41 @@ Les quatre fonctions de collecte ont été testées le 11 décembre 2026 sur la 
 Les quatre fonctions ont retourné des données comportant les 12 colonnes attendues. Une erreur de connexion non bloquante a été rencontrée lors de la collecte Promod.
 
 La durée de la collecte complète et la faisabilité de son automatisation sur GitHub Actions restent à vérifier.
+
+## Ingestion des données
+
+Le module `ingest.py` propose trois modes d'ingestion :
+
+| Mode | Description |
+|---|---|
+| `live` | Collecte de nouvelles données à partir des quatre sites |
+| `frozen` | Chargement de l'ensemble des données sauvegardées |
+| `simulation` | Chargement progressif des données par lots pour simuler des collectes régulières |
+
+### Limites de la collecte live
+
+La vérification des fichiers `robots.txt` a révélé certaines restrictions concernant les URL utilisées par nos fonctions de scraping, notamment l'API de Bonprix et certaines URL filtrées de Pimkie. Les permissions de collecte de C&A n'ont pas pu être confirmées.
+
+La collecte live est donc désactivée par défaut dans `config.toml` afin de respecter ces restrictions. Les fonctions de scraping restent disponibles dans le projet.
+
+### Simulation des collectes
+
+Les 6 079 observations initiales sont réparties en sept lots contenant chacun des données des quatre enseignes.
+
+| Lot | Nombre d'observations |
+|---|---:|
+| 1 | 867 |
+| 2 | 869 |
+| 3 | 868 |
+| 4 | 868 |
+| 5 | 868 |
+| 6 | 869 |
+| 7 | 870 |
+| Total | 6 079 |
+
+Cette segmentation permet de simuler des collectes régulières sans effectuer de nouvelles requêtes vers les sites. Les dates de collecte originales sont conservées.
+
+Les tests vérifient que la recomposition des sept lots reproduit exactement les données initiales.
 
 ## Description des données
 

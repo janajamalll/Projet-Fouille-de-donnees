@@ -28,3 +28,7 @@ Descriptif du projet.pdf
 Presentation_Fouille_Donnees_Jana_Yousra.pptx
 ProjetFouilleDeDonnee (1).pdf
 Rapport_Projet_Fouille_Donnees_Yousra_Jana.docx
+
+# Generated pipeline data
+data/raw/
+data/processed/

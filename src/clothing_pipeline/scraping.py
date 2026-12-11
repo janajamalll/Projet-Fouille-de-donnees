@@ -12,6 +12,8 @@ from bs4 import BeautifulSoup
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 
+REQUEST_DELAY = 1
+
 headers = {"User-Agent": "Mozilla/5.0"}
 
 
@@ -33,7 +35,9 @@ def get_ca_products(category_url, ipim_id):
         "x-tracking": "false",
     }
 
-    session.get(category_url, headers=ca_headers, timeout=20)
+    time.sleep(REQUEST_DELAY)
+    response = session.get(category_url, headers=ca_headers, timeout=20)
+    response.raise_for_status()
 
     api_url = "https://www.c-and-a.com/api?o=list"
 
@@ -57,6 +61,7 @@ def get_ca_products(category_url, ipim_id):
             },
         }
 
+        time.sleep(REQUEST_DELAY)
         response = session.post(api_url, headers=ca_headers, json=payload, timeout=20)
 
         response.raise_for_status()
@@ -81,6 +86,7 @@ def get_ca_products(category_url, ipim_id):
 
 def get_ca_material(product_url):
 
+    time.sleep(REQUEST_DELAY)
     response = requests.get(product_url, headers=headers, timeout=20)
 
     response.raise_for_status()
@@ -166,6 +172,7 @@ def get_bonprix_products(category_url, category_id):
 
     session = requests.Session()
 
+    time.sleep(REQUEST_DELAY)
     response = session.get(category_url, headers=headers, timeout=20)
 
     response.raise_for_status()
@@ -193,6 +200,7 @@ def get_bonprix_products(category_url, category_id):
     while True:
         params = {"maxResults": 60, "offset": offset, "page": "see-more"}
 
+        time.sleep(REQUEST_DELAY)
         response = session.get(api_url, headers=api_headers, params=params, timeout=20)
 
         response.raise_for_status()
@@ -351,6 +359,7 @@ def enrich_bonprix(df_bonprix):
 
         for tentative in range(MAX_TENTATIVES):
             try:
+                time.sleep(REQUEST_DELAY)
                 response = session.get(url, timeout=20)
 
                 if response.status_code != 200:
@@ -415,6 +424,7 @@ def scrape_bonprix(selected_categories, category_urls, bonprix_category_ids):
 
 def get_promod_product_links(url):
 
+    time.sleep(REQUEST_DELAY)
     response = requests.get(url, headers=headers, timeout=20)
 
     response.raise_for_status()
@@ -485,6 +495,7 @@ def get_promod_material(description):
 
 def extract_promod_product(url, category):
 
+    time.sleep(REQUEST_DELAY)
     response = requests.get(url, headers=headers, timeout=20)
 
     response.raise_for_status()
@@ -598,7 +609,9 @@ def enrich_promod(df_promod):
 
     for i, url in enumerate(urls, 1):
         try:
+            time.sleep(REQUEST_DELAY)
             response = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=20)
+            response.raise_for_status()
 
             matiere = extraire_generic_composition(response.text)
 
@@ -609,8 +622,6 @@ def enrich_promod(df_promod):
 
         if i % 50 == 0:
             print(f"{i}/{len(urls)} URLs traitées")
-
-        time.sleep(0.3)
 
     audit_generic = pd.DataFrame(resultats_generic)
     corrections_finales = {
@@ -849,6 +860,7 @@ def get_pimkie_prices(driver, category_url):
 def scrape_pimkie(selected_categories, category_urls):
     driver = webdriver.Chrome()
     try:
+        driver.set_page_load_timeout(30)
         all_pimkie_rows = []
 
         for category in selected_categories:
