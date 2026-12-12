@@ -17,21 +17,22 @@ def normalize_dates(raw: pd.DataFrame) -> pd.DataFrame:
 
 
 def convertir_tailles(valeur):
-    if isinstance(valeur, list):
-        return [str(t).strip() for t in valeur if str(t).strip()]
+    if isinstance(valeur, str):
+        valeur = valeur.strip()
 
-    if not isinstance(valeur, str):
+        if valeur.startswith("["):
+            try:
+                valeur = ast.literal_eval(valeur)
+            except (ValueError, SyntaxError):
+                valeur = valeur.split(",")
+        else:
+            valeur = valeur.split(",")
+
+    if not isinstance(valeur, list):
         return []
 
-    valeur = valeur.strip()
-
-    if valeur.startswith("["):
-        try:
-            return [str(t).strip() for t in ast.literal_eval(valeur)]
-        except (ValueError, SyntaxError):
-            pass
-
-    return [t.strip() for t in valeur.split(",") if t.strip()]
+    tailles = [str(t).strip() for t in valeur if str(t).strip()]
+    return list(dict.fromkeys(tailles))
 
 
 def normaliser_texte(valeur):
