@@ -38,7 +38,7 @@ Chaque observation correspond à une variante de couleur d'un modèle.
 | `src/clothing_pipeline/transform.py` | Nettoyage, normalisation et traitement des matières |
 | `src/clothing_pipeline/pipeline.py` | Orchestration du pipeline de données |
 | `src/clothing_pipeline/refresh.py` | Automatisation du rafraîchissement quotidien des données simulées |
-| `src/clothing_pipeline/kpis.py` | Calcul des indicateurs |
+| `src/clothing_pipeline/kpis.py` | Calcul des quatre KPI |
 | `src/clothing_pipeline/analysis.py` | Fonctions d'analyses statistiques |
 | `data/frozen/` | Copies datées des données originales |
 | `data/raw/` | Données brutes des futures collectes live |
@@ -48,6 +48,7 @@ Chaque observation correspond à une variante de couleur d'un modèle.
 | `tests/test_validate.py` | Tests de validation des données |
 | `tests/test_pipeline.py` | Tests d'intégration du pipeline de données |
 | `tests/test_refresh.py` | Tests du rafraîchissement automatique |
+| `tests/test_kpis.py` | Tests unitaires des quatre KPI |
 | `.github/workflows/tests.yml` | Vérification automatique du code et exécution des tests avec GitHub Actions |
 | `.github/workflows/refresh.yml` | Planification et exécution automatique du pipeline avec GitHub Actions |
 | `pyproject.toml` | Configuration et dépendances du projet |
@@ -361,11 +362,52 @@ Ces résultats ont été vérifiés localement. Après l'intégration des sept l
 
 ### KPI
 
-Les indicateurs sont calculés à partir des fonctions définies dans `kpis.py` :
+Les indicateurs sont calculés à partir des fonctions définies dans `src/clothing_pipeline/kpis.py`.
 
-- Prix moyen des vêtements.
-- Taux de promotion.
-- Réduction moyenne des produits en promotion.
+Chaque observation correspond à une variante de couleur d'un modèle de vêtement.
+
+| Indicateur | Fonction | Définition | Unité | Exclusions |
+|---|---|---|---|---|
+| Prix moyen | `average_price()` | Moyenne des prix actuels | € | Prix manquants |
+| Prix médian | `median_price()` | Médiane des prix actuels | € | Prix manquants |
+| Taux de promotion | `promotion_rate()` | Nombre de variantes en promotion divisé par le nombre de variantes dont le statut est connu, multiplié par 100 | % | Statuts de promotion manquants |
+| Réduction moyenne | `average_discount()` | Moyenne des taux de réduction des variantes en promotion | % | Variantes hors promotion, statuts inconnus et taux de réduction manquants |
+
+Les calculs des quatre indicateurs par enseigne et par catégorie ont également été vérifiés.
+
+#### Période de calcul
+
+Les indicateurs sont calculés sur les observations disponibles dans le dataset ou sur un sous-ensemble sélectionné par enseigne ou catégorie.
+
+Les données originales correspondent à la collecte du 27 octobre 2026. Les rafraîchissements simulés ne constituent pas de nouvelles collectes réelles.
+
+#### Gestion des valeurs manquantes
+
+Lorsqu'aucune observation valide n'est disponible pour un indicateur, la fonction retourne `NaN`.
+
+En l'absence de variantes en promotion, le taux de promotion est égal à 0 % si les statuts de promotion sont renseignés, tandis que la réduction moyenne n'est pas définie (`NaN`).
+
+#### Résultats de référence
+
+Les indicateurs ont été vérifiés sur le premier lot simulé et sur le dataset complet après nettoyage.
+
+| Indicateur | Premier lot (867 observations) | Dataset complet (6 077 observations) |
+|---|---:|---:|
+| Prix moyen | 32,44 € | 28,85 € |
+| Prix médian | 31,99 € | 25,99 € |
+| Taux de promotion | 16,49 % | 28,98 % |
+| Réduction moyenne | 39,67 % | 41,51 % |
+
+#### Limites d'interprétation
+
+Les premiers lots simulés ne sont pas nécessairement représentatifs de l'ensemble des données. Par exemple, le premier lot contient principalement des jeans (850 observations) et quelques pantalons (17 observations).
+
+Les indicateurs évoluent donc au fur et à mesure de l'intégration des lots, sans que cela représente une évolution réelle des prix du marché.
+
+Le prix médian complète le prix moyen en étant moins sensible aux valeurs extrêmes.
+
+Les quatre indicateurs sont également intégrés dans le notebook `data_analysis.ipynb`.
+
 
 ### Analyses statistiques
 
@@ -386,7 +428,27 @@ Les quatre fichiers CSV initiaux sont disponibles dans le dépôt. Il n'est donc
 
 ## Tests et qualité du code
 
-Le projet contient 53 tests automatisés, dont 38 tests unitaires couvrant les transformations, les KPI, les analyses statistiques, l'ingestion et la validation des données, 8 tests d'intégration du pipeline et 7 tests du rafraîchissement automatique.
+Le projet contient 63 tests automatisés, dont 48 tests unitaires couvrant les transformations, les KPI, les analyses statistiques, l'ingestion et la validation des données, 8 tests d'intégration du pipeline et 7 tests du rafraîchissement automatique.
+
+### Tests des KPI
+
+Les 13 tests du fichier `tests/test_kpis.py` vérifient :
+
+- Le calcul des quatre indicateurs.
+- La gestion des valeurs manquantes.
+- Le comportement sur des datasets vides.
+- Le comportement lorsque toutes les valeurs sont manquantes.
+- L'absence de produits en promotion.
+- Le calcul de la médiane avec un nombre pair d'observations.
+
+Pour exécuter uniquement les tests des KPI :
+
+```bash
+uv run python -m pytest tests/test_kpis.py -v
+```
+
+Résultat attendu : `13 passed`.
+
 
 ### Tests d'intégration
 
@@ -438,7 +500,7 @@ uv run python -m pytest -q
 Résultat attendu :
 
 ```text
-53 passed
+63 passed
 ```
 
 Exécuter uniquement les tests d'intégration :
@@ -485,7 +547,7 @@ Vérifier le formatage :
 uv run ruff format --check
 ```
 
-Les 53 tests automatisés passent avec succès et aucune erreur n'est détectée par `ruff check`.
+Les 63 tests automatisés passent avec succès et aucune erreur n'est détectée par `ruff check`.
 
 ## Documentation
 
