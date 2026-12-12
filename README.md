@@ -36,6 +36,7 @@ Chaque observation correspond à une variante de couleur d'un modèle.
 | `src/clothing_pipeline/validate.py` | Schémas de validation des données brutes et finales avec Pandera |
 | `src/clothing_pipeline/transform.py` | Nettoyage, normalisation et traitement des matières |
 | `src/clothing_pipeline/pipeline.py` | Orchestration du pipeline de données |
+| `src/clothing_pipeline/refresh.py` | Automatisation du rafraîchissement quotidien des données simulées |
 | `src/clothing_pipeline/kpis.py` | Calcul des indicateurs |
 | `src/clothing_pipeline/analysis.py` | Fonctions d'analyses statistiques |
 | `data/frozen/` | Copies datées des données originales |
@@ -45,6 +46,8 @@ Chaque observation correspond à une variante de couleur d'un modèle.
 | `tests/test_ingest.py` | Tests des fonctions d'ingestion |
 | `tests/test_validate.py` | Tests de validation des données |
 | `tests/test_pipeline.py` | Tests d'intégration du pipeline de données |
+| `tests/test_refresh.py` | Tests du rafraîchissement automatique |
+| `.github/workflows/refresh.yml` | Planification et exécution automatique du pipeline avec GitHub Actions |
 | `pyproject.toml` | Configuration et dépendances du projet |
 | `uv.lock` | Versions des dépendances |
 | `requirements.txt` | Liste initiale des dépendances |
@@ -269,6 +272,72 @@ Les tests d'intégration confirment également que l'intégration des sept lots 
 
 Les dates de collecte originales sont conservées. Les collectes simulées ne représentent pas de nouvelles observations réelles des sites.
 
+
+## Automatisation du pipeline
+
+Le module `refresh.py` permet d'automatiser l'intégration progressive des données simulées sans avoir à préciser manuellement le numéro du lot.
+
+### Rafraîchissement automatique
+
+À chaque exécution, le module récupère le numéro du dernier lot intégré et sélectionne automatiquement le suivant.
+
+Une seule intégration est autorisée par jour, selon la date UTC. Une fois les sept lots intégrés, le programme s'arrête sans modifier les données.
+
+La collecte live reste désactivée en raison des restrictions identifiées sur les sites. L'automatisation repose donc uniquement sur les données sauvegardées.
+
+### Suivi des mises à jour
+
+Le fichier `data/processed/refresh_state.json` contient deux informations :
+
+- `last_batch` : numéro du dernier lot intégré avec succès.
+- `last_refresh` : date et heure de la dernière intégration en UTC.
+
+Ce fichier est mis à jour uniquement lorsque le pipeline s'est exécuté avec succès. En cas d'échec, le dernier lot intégré reste inchangé.
+
+La présence du fichier Parquet et du fichier JSON est également vérifiée afin d'éviter une reprise incorrecte de la simulation.
+
+Les dates de collecte originales des produits restent inchangées.
+
+### Planification avec GitHub Actions
+
+Le workflow `.github/workflows/refresh.yml` est configuré pour exécuter automatiquement le rafraîchissement chaque jour à 05h17 UTC.
+
+Il peut également être lancé manuellement depuis l'onglet Actions du dépôt GitHub, en sélectionnant le workflow `refresh data`.
+
+Le workflow installe les dépendances à partir du fichier `uv.lock`, exécute le rafraîchissement et enregistre les fichiers suivants dans le dépôt :
+
+- `data/processed/clothing_products.parquet`
+- `data/processed/refresh_state.json`
+
+Ces deux fichiers sont conservés dans Git afin de retrouver les données et l'état de la simulation lors de l'exécution suivante.
+
+Un commit automatique est créé uniquement lorsque les fichiers ont été modifiés. Les exécutions simultanées du workflow sont évitées grâce au paramètre `concurrency`.
+
+### Exécution locale
+
+Le rafraîchissement peut également être lancé avec la commande :
+
+`uv run python -m src.clothing_pipeline.refresh`
+
+Pour démarrer une nouvelle simulation, les deux fichiers générés doivent être absents du dossier `data/processed/`.
+
+Il ne faut pas mélanger les exécutions manuelles du pipeline en mode frozen ou simulation avec le rafraîchissement automatique dans le même dossier, afin de conserver un état cohérent.
+
+### Progression de la simulation
+
+| Lot intégré | Nombre cumulé d'observations après nettoyage |
+|---|---:|
+| 1 | 867 |
+| 2 | 1 736 |
+| 3 | 2 602 |
+| 4 | 3 470 |
+| 5 | 4 338 |
+| 6 | 5 207 |
+| 7 | 6 077 |
+
+Ces résultats ont été vérifiés localement. Après l'intégration des sept lots, aucune nouvelle observation simulée n'est disponible.
+
+
 ## Indicateurs et analyses statistiques
 
 ### KPI
@@ -298,7 +367,7 @@ Les quatre fichiers CSV initiaux sont disponibles dans le dépôt. Il n'est donc
 
 ## Tests et qualité du code
 
-Le projet contient 45 tests automatisés, dont 37 tests unitaires couvrant les transformations, les KPI, les analyses statistiques, l'ingestion et la validation des données, ainsi que 8 tests d'intégration du pipeline.
+Le projet contient 52 tests automatisés, dont 37 tests unitaires couvrant les transformations, les KPI, les analyses statistiques, l'ingestion et la validation des données, 8 tests d'intégration du pipeline et 7 tests du rafraîchissement automatique.
 
 ### Tests d'intégration
 
@@ -320,6 +389,24 @@ Les tests d'intégration utilisent des dossiers temporaires avec la fixture `tmp
 La fixture `monkeypatch` permet de bloquer les connexions réseau pendant les tests d'intégration. Aucune collecte réelle n'est effectuée lors de ces tests.
 
 Le test de rejet des données invalides introduit volontairement un prix négatif dans une copie temporaire des données. Il vérifie que Pandera déclenche une erreur de validation lors de l'appel à la fonction `run()` et qu'aucun fichier Parquet final n'est généré.
+
+
+### Tests du rafraîchissement automatique
+
+Les tests du rafraîchissement sont regroupés dans le fichier `tests/test_refresh.py`.
+
+| Test | Objectif |
+|---|---|
+| `test_first_refresh` | Vérifier l'intégration automatique du premier lot |
+| `test_same_day_refresh` | Vérifier l'absence de nouvelle intégration le même jour |
+| `test_next_day_refresh` | Vérifier l'intégration du lot suivant |
+| `test_all_batches_completed` | Vérifier l'intégration des sept lots et l'arrêt automatique |
+| `test_failed_refresh` | Vérifier que l'état reste inchangé en cas d'échec du pipeline |
+| `test_missing_state_file` | Détecter l'absence du fichier JSON |
+| `test_missing_parquet_file` | Détecter l'absence du fichier Parquet |
+
+Les tests utilisent des dossiers temporaires afin de ne pas modifier les données du projet.
+
 
 ### Exécution des tests
 
@@ -367,7 +454,11 @@ Vérifier le formatage :
 uv run ruff format --check
 ```
 
-Les 45 tests automatisés passent avec succès et aucune erreur n'est détectée par `ruff check`.
+Les 52 tests automatisés passent avec succès et aucune erreur n'est détectée par ruff check
+
+```bash
+uv run python -m pytest tests/test_refresh.py -v
+```
 
 ## Documentation
 

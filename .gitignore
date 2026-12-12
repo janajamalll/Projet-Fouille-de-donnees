@@ -31,4 +31,6 @@ Rapport_Projet_Fouille_Donnees_Yousra_Jana.docx
 
 # Generated pipeline data
 data/raw/
-data/processed/
+data/processed/*
+!data/processed/clothing_products.parquet
+!data/processed/refresh_state.json
