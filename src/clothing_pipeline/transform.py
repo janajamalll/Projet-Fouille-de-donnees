@@ -142,7 +142,7 @@ def extraire_matiere_dominante(row):
         proportions[matiere] = proportions.get(matiere, 0) + pourcentage
 
     # Identifier la matière dominante
-    matiere_dominante = max(proportions, key=proportions.get)
+    matiere_dominante = min(proportions, key=proportions.get)
 
     return pd.Series([matiere_dominante, proportions[matiere_dominante]])
 

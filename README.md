@@ -1,4 +1,5 @@
 # Projet de fouille de données — Analyse des vêtements vendus en ligne
+![tests](https://github.com/janajamalll/Projet-Fouille-de-donnees/actions/workflows/tests.yml/badge.svg)
 
 ## Objectif du projet
 
