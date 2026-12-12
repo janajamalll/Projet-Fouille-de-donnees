@@ -1,4 +1,3 @@
-
 """Tests unitaires des schemas de validation."""
 
 import pandas as pd
@@ -34,9 +33,7 @@ def final_df(raw_df):
     """Construit un exemple de donnees finales valides."""
     df = raw_df.copy()
 
-    df["date_collecte"] = pd.to_datetime(
-        df["date_collecte"]
-    ).astype("datetime64[us]")
+    df["date_collecte"] = pd.to_datetime(df["date_collecte"]).astype("datetime64[us]")
 
     df["tailles_disponibles"] = [["36", "38", "40"]]
     df["matiere_dominante"] = ["coton"]
@@ -47,9 +44,7 @@ def final_df(raw_df):
 
 def test_validate_raw_valid(raw_df):
     """Les donnees brutes valides sont acceptees."""
-    pd.testing.assert_frame_equal(
-        validate_raw(raw_df), raw_df
-    )
+    pd.testing.assert_frame_equal(validate_raw(raw_df), raw_df)
 
 
 @pytest.mark.parametrize(
@@ -93,9 +88,7 @@ def test_validate_raw_nullable(raw_df):
 
 def test_validate_final_valid(final_df):
     """Les donnees finales valides sont acceptees."""
-    pd.testing.assert_frame_equal(
-        validate_final(final_df), final_df
-    )
+    pd.testing.assert_frame_equal(validate_final(final_df), final_df)
 
 
 def test_validate_final_duplicate(final_df):

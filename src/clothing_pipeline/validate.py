@@ -91,6 +91,7 @@ def validate_raw(df: pd.DataFrame) -> pd.DataFrame:
     """Valide les données brutes avant transformation."""
     return RAW_SCHEMA.validate(df, lazy=True)
 
+
 PRODUCT_KEY = [
     "enseigne",
     "categorie",
