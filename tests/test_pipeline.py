@@ -46,17 +46,15 @@ def test_frozen_offline(test_data_dir, no_network):
     assert len(df) == 6077
     assert len(df.columns) == 14
     assert not df.duplicated(subset=PRODUCT_KEY).any()
-    
-    
+
+
 def test_parquet_output(test_data_dir, no_network):
     """Check that the pipeline saves a valid Parquet file."""
     config = load_config()
 
     output_path = run("frozen", test_data_dir)
 
-    expected_path = (
-        test_data_dir / "processed" / config["pipeline"]["output_name"]
-    )
+    expected_path = test_data_dir / "processed" / config["pipeline"]["output_name"]
 
     assert output_path == expected_path
     assert output_path.is_file()
@@ -67,7 +65,7 @@ def test_parquet_output(test_data_dir, no_network):
 
     assert not df.empty
     assert df.shape == (6077, 14)
-    
+
 
 @pytest.mark.parametrize("source", ["frozen", "simulation"])
 def test_pipeline_idempotence(test_data_dir, no_network, source):
@@ -84,8 +82,8 @@ def test_pipeline_idempotence(test_data_dir, no_network, source):
     pd.testing.assert_frame_equal(first_df, second_df)
 
     assert not second_df.duplicated(subset=PRODUCT_KEY).any()
-    
-    
+
+
 def test_progressive_accumulation(test_data_dir, no_network):
     """Check that the seven batches progressively enrich the dataset."""
     previous_count = 0
@@ -103,8 +101,8 @@ def test_progressive_accumulation(test_data_dir, no_network):
 
     assert len(df) == 6077
     assert len(df.columns) == 14
-    
-    
+
+
 def test_frozen_simulation_equality(test_data_dir, no_network):
     """Check that frozen and simulation produce identical datasets."""
     frozen_path = run("frozen", test_data_dir)
@@ -121,8 +119,8 @@ def test_frozen_simulation_equality(test_data_dir, no_network):
     simulation_df = simulation_df.sort_values(PRODUCT_KEY).reset_index(drop=True)
 
     pd.testing.assert_frame_equal(frozen_df, simulation_df)
-    
-    
+
+
 def test_path_with_spaces_and_accents(tmp_path, no_network):
     """Check that the pipeline supports spaces and accented characters."""
     data_dir = tmp_path / "Données de vêtements"
@@ -136,17 +134,14 @@ def test_path_with_spaces_and_accents(tmp_path, no_network):
     df = pd.read_parquet(output_path)
 
     assert df.shape == (6077, 14)
-    
-    
+
+
 def test_invalid_data_prevents_save(test_data_dir, no_network):
     """Check that invalid data prevents the final file from being saved."""
     config = load_config()
 
     csv_path = (
-        test_data_dir
-        / "frozen"
-        / config["pipeline"]["frozen_date"]
-        / config["paths"]["pimkie"]
+        test_data_dir / "frozen" / config["pipeline"]["frozen_date"] / config["paths"]["pimkie"]
     )
 
     df = pd.read_csv(csv_path)
@@ -156,8 +151,6 @@ def test_invalid_data_prevents_save(test_data_dir, no_network):
     with pytest.raises(SchemaErrors):
         run("frozen", test_data_dir)
 
-    output_path = (
-        test_data_dir / "processed" / config["pipeline"]["output_name"]
-    )
+    output_path = test_data_dir / "processed" / config["pipeline"]["output_name"]
 
     assert not output_path.exists()

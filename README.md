@@ -41,9 +41,10 @@ Chaque observation correspond à une variante de couleur d'un modèle.
 | `data/frozen/` | Copies datées des données originales |
 | `data/raw/` | Données brutes des futures collectes live |
 | `data/processed/` | Données finales générées par le pipeline |
-| `tests/` | Tests unitaires |
+| `tests/` | Tests unitaires et tests d'intégration |
 | `tests/test_ingest.py` | Tests des fonctions d'ingestion |
 | `tests/test_validate.py` | Tests de validation des données |
+| `tests/test_pipeline.py` | Tests d'intégration du pipeline de données |
 | `pyproject.toml` | Configuration et dépendances du projet |
 | `uv.lock` | Versions des dépendances |
 | `requirements.txt` | Liste initiale des dépendances |
@@ -51,7 +52,7 @@ Chaque observation correspond à une variante de couleur d'un modèle.
 
 ## Installation
 
-Le projet a été testé avec Python 3.14.5.
+Le projet a été testé avec Python 3.14.5 et Python 3.12.16.
 
 Cloner le dépôt :
 
@@ -106,7 +107,9 @@ La vérification des fichiers `robots.txt` a révélé certaines restrictions co
 
 La collecte live est donc désactivée par défaut dans `config.toml` afin de respecter ces restrictions. Les fonctions de scraping restent disponibles dans le projet.
 
-La désactivation du scraping est contrôlée par le paramètre `live_enabled = false` dans le fichier `config.toml`. La fonction `load_live()` du module `ingest.py` vérifie ce paramètre avant toute requête et interrompt l'exécution si la collecte live est désactivée. Le test unitaire `test_live_disabled()` permet de vérifier ce comportement. Les fonctions de scraping sont ainsi conservées sans effectuer de nouvelles requêtes vers les sites.
+La désactivation du scraping est contrôlée par le paramètre `live_enabled = false` dans le fichier `config.toml`. La fonction `load_live()` du module `ingest.py` vérifie ce paramètre avant toute requête et interrompt l'exécution si la collecte live est désactivée.
+
+Le test unitaire `test_live_disabled()` permet de vérifier ce comportement. Les fonctions de scraping sont ainsi conservées sans effectuer de nouvelles requêtes vers les sites.
 
 ### Simulation des collectes
 
@@ -121,13 +124,15 @@ Les 6 079 observations initiales sont réparties en sept lots contenant chacun d
 | 5 | 868 |
 | 6 | 869 |
 | 7 | 870 |
-| Total | 6 079 |
+| **Total** | **6 079** |
 
 Cette segmentation permet de simuler des collectes régulières sans effectuer de nouvelles requêtes vers les sites. Les dates de collecte originales sont conservées.
 
 Les tests vérifient que la recomposition des sept lots reproduit exactement les données initiales.
 
 ## Description des données
+
+### Données brutes
 
 | Colonne | Description |
 |---|---|
@@ -144,6 +149,55 @@ Les tests vérifient que la recomposition des sept lots reproduit exactement les
 | `url_produit` | URL du produit |
 | `date_collecte` | Date de collecte |
 
+### Données finales
+
+Après transformation, deux colonnes supplémentaires sont ajoutées :
+
+| Colonne | Description |
+|---|---|
+| `matiere_dominante` | Matière textile dominante du produit |
+| `pourcentage_matiere_dominante` | Pourcentage de la matière dominante |
+
+Le dataset final contient ainsi 6 077 observations et 14 colonnes.
+
+## Validation des données
+
+La validation des données est réalisée avec la bibliothèque Pandera dans le module `validate.py`.
+
+Deux schémas de validation sont définis :
+
+- `RAW_SCHEMA` : validation des données brutes avant transformation.
+- `FINAL_SCHEMA` : validation des données finales après transformation et intégration.
+
+### Validation des données brutes
+
+La fonction `validate_raw()` vérifie notamment :
+
+- La présence des 12 colonnes attendues.
+- La conformité des types de données.
+- L'appartenance des enseignes et des catégories aux valeurs autorisées.
+- L'absence de prix négatifs.
+- La présence de taux de réduction compris entre 0 et 100 lorsqu'ils sont renseignés.
+- La validité du format des URL et des dates de collecte.
+- L'absence de valeurs manquantes dans les colonnes obligatoires.
+
+Certaines colonnes, notamment le prix initial, le taux de réduction et la matière, peuvent contenir des valeurs manquantes.
+
+### Validation des données finales
+
+La fonction `validate_final()` vérifie notamment :
+
+- La présence des 14 colonnes attendues, sans colonnes supplémentaires.
+- La conversion des dates dans un type datetime.
+- La représentation des tailles disponibles sous forme de listes.
+- La conformité des pourcentages de matière dominante, compris entre 0 et 100 lorsqu'ils sont renseignés.
+- L'absence de doublons selon la clé d'unicité.
+- L'absence de valeurs manquantes dans les colonnes constituant cette clé.
+
+Les deux fonctions utilisent le paramètre `lazy=True` de Pandera afin de regrouper les erreurs de validation.
+
+En cas de données invalides, le pipeline interrompt son exécution avant la sauvegarde du dataset final.
+
 ## Nettoyage et transformation
 
 Les fonctions de transformation sont regroupées dans `transform.py` :
@@ -155,7 +209,6 @@ Les fonctions de transformation sont regroupées dans `transform.py` :
 - Extraction de la matière dominante et de son pourcentage.
 - Harmonisation des noms des matières.
 
-
 ## Pipeline de données
 
 Le module `pipeline.py` permet d'exécuter l'ensemble du processus de traitement des données avec une seule commande.
@@ -166,7 +219,11 @@ Le module `pipeline.py` permet d'exécuter l'ensemble du processus de traitement
 Ingestion → Validation brute → Transformation → Intégration → Validation finale → Sauvegarde
 ```
 
-Les données brutes et finales sont validées avec Pandera. Le dataset final est sauvegardé au format Parquet dans `data/processed/clothing_products.parquet`.
+Les données brutes et finales sont validées avec Pandera. Le dataset final est sauvegardé au format Parquet dans :
+
+```text
+data/processed/clothing_products.parquet
+```
 
 ### Exécution en mode frozen
 
@@ -184,17 +241,33 @@ uv run python -m src.clothing_pipeline.pipeline --source simulation --batch 1
 
 Le numéro du lot varie de 1 à 7. Chaque exécution intègre les nouvelles observations aux données déjà traitées.
 
+Pour exécuter l'ensemble de la simulation sous PowerShell :
+
+```powershell
+foreach ($batch in 1..7) {
+    uv run python -m src.clothing_pipeline.pipeline --source simulation --batch $batch
+}
+```
+
 Pour démarrer une nouvelle simulation, il faut partir d'un dossier `processed` ne contenant pas de dataset déjà généré.
+
+Après l'intégration des sept lots, le dataset final contient 6 077 observations et 14 colonnes.
 
 ### Idempotence
 
-Le pipeline évite les doublons en utilisant une clé composée de l'enseigne, de la catégorie, de l'URL du produit, de la couleur et de la date de collecte.
+Le pipeline évite les doublons en utilisant une clé composée des colonnes suivantes :
 
-La réexécution d'un même lot ne modifie pas le contenu du dataset dans les conditions testées. Les vérifications effectuées confirment également que l'intégration des sept lots produit exactement les mêmes données que l'exécution en mode frozen.
+- `enseigne`
+- `categorie`
+- `url_produit`
+- `couleur`
+- `date_collecte`
+
+La réexécution du pipeline en mode frozen ou d'un même lot en mode simulation ne modifie pas le contenu du dataset dans les conditions testées.
+
+Les tests d'intégration confirment également que l'intégration des sept lots produit exactement les mêmes données que l'exécution en mode frozen, indépendamment de l'ordre des observations.
 
 Les dates de collecte originales sont conservées. Les collectes simulées ne représentent pas de nouvelles observations réelles des sites.
-
-
 
 ## Indicateurs et analyses statistiques
 
@@ -225,19 +298,67 @@ Les quatre fichiers CSV initiaux sont disponibles dans le dépôt. Il n'est donc
 
 ## Tests et qualité du code
 
-Le projet contient 37 tests unitaires couvrant les transformations, les KPI, les analyses statistiques, l'ingestion et la validation des données
+Le projet contient 45 tests automatisés, dont 37 tests unitaires couvrant les transformations, les KPI, les analyses statistiques, l'ingestion et la validation des données, ainsi que 8 tests d'intégration du pipeline.
 
+### Tests d'intégration
 
-Exécuter les tests :
+Les tests d'intégration sont regroupés dans le fichier `tests/test_pipeline.py`.
+
+| Test | Objectif |
+|---|---|
+| `test_frozen_offline` | Vérifier l'exécution du pipeline en mode frozen sans accès réseau |
+| `test_parquet_output` | Vérifier la génération et la lecture du fichier Parquet |
+| `test_pipeline_idempotence[frozen]` | Vérifier l'idempotence du mode frozen |
+| `test_pipeline_idempotence[simulation]` | Vérifier l'idempotence du mode simulation |
+| `test_progressive_accumulation` | Vérifier l'accumulation progressive des sept lots sans doublons |
+| `test_frozen_simulation_equality` | Vérifier l'égalité des datasets obtenus en modes frozen et simulation |
+| `test_path_with_spaces_and_accents` | Vérifier la prise en charge des chemins contenant des espaces et des caractères accentués |
+| `test_invalid_data_prevents_save` | Vérifier le rejet des données invalides sans sauvegarde du fichier final |
+
+Les tests d'intégration utilisent des dossiers temporaires avec la fixture `tmp_path` de pytest afin de préserver les données originales.
+
+La fixture `monkeypatch` permet de bloquer les connexions réseau pendant les tests d'intégration. Aucune collecte réelle n'est effectuée lors de ces tests.
+
+Le test de rejet des données invalides introduit volontairement un prix négatif dans une copie temporaire des données. Il vérifie que Pandera déclenche une erreur de validation lors de l'appel à la fonction `run()` et qu'aucun fichier Parquet final n'est généré.
+
+### Exécution des tests
+
+Exécuter l'ensemble des tests :
 
 ```bash
-uv run python -m pytest
+uv run python -m pytest -q
 ```
 
-Vérifier la qualité du code :
+Résultat attendu :
+
+```text
+45 passed
+```
+
+Exécuter uniquement les tests d'intégration :
 
 ```bash
-uv run ruff check
+uv run python -m pytest tests/test_pipeline.py -v
+```
+
+Résultat attendu :
+
+```text
+8 passed
+```
+
+### Qualité du code
+
+Vérifier la qualité du code avec Ruff :
+
+```bash
+uv run ruff check .
+```
+
+Résultat attendu :
+
+```text
+All checks passed!
 ```
 
 Vérifier le formatage :
@@ -245,6 +366,8 @@ Vérifier le formatage :
 ```bash
 uv run ruff format --check
 ```
+
+Les 45 tests automatisés passent avec succès et aucune erreur n'est détectée par `ruff check`.
 
 ## Documentation
 
