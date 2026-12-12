@@ -48,6 +48,7 @@ Chaque observation correspond à une variante de couleur d'un modèle.
 | `tests/test_validate.py` | Tests de validation des données |
 | `tests/test_pipeline.py` | Tests d'intégration du pipeline de données |
 | `tests/test_refresh.py` | Tests du rafraîchissement automatique |
+| `.github/workflows/tests.yml` | Vérification automatique du code et exécution des tests avec GitHub Actions |
 | `.github/workflows/refresh.yml` | Planification et exécution automatique du pipeline avec GitHub Actions |
 | `pyproject.toml` | Configuration et dépendances du projet |
 | `uv.lock` | Versions des dépendances |
@@ -276,6 +277,23 @@ Les dates de collecte originales sont conservées. Les collectes simulées ne re
 
 ## Automatisation du pipeline
 
+### Intégration continue (CI)
+
+Le workflow GitHub Actions `tests.yml` se déclenche automatiquement à chaque push et pull request.
+
+Il exécute sur Linux :
+
+- L'installation des dépendances avec `uv sync --locked`.
+- La vérification du code avec Ruff.
+- La vérification du formatage.
+- L'ensemble des tests automatisés avec pytest.
+
+Une erreur volontaire a permis de vérifier que la CI détecte les régressions avant la fusion dans main.
+
+La gestion et le masquage des secrets GitHub Actions ont également été vérifiés avec une clé fictive. Aucune clé API réelle n'est nécessaire pour le rafraîchissement simulé.
+
+Les résultats sont consultables dans l'onglet Actions du dépôt GitHub.
+
 Le module `refresh.py` permet d'automatiser l'intégration progressive des données simulées sans avoir à préciser manuellement le numéro du lot.
 
 ### Rafraîchissement automatique
@@ -368,7 +386,7 @@ Les quatre fichiers CSV initiaux sont disponibles dans le dépôt. Il n'est donc
 
 ## Tests et qualité du code
 
-Le projet contient 52 tests automatisés, dont 37 tests unitaires couvrant les transformations, les KPI, les analyses statistiques, l'ingestion et la validation des données, 8 tests d'intégration du pipeline et 7 tests du rafraîchissement automatique.
+Le projet contient 53 tests automatisés, dont 38 tests unitaires couvrant les transformations, les KPI, les analyses statistiques, l'ingestion et la validation des données, 8 tests d'intégration du pipeline et 7 tests du rafraîchissement automatique.
 
 ### Tests d'intégration
 
@@ -420,7 +438,7 @@ uv run python -m pytest -q
 Résultat attendu :
 
 ```text
-45 passed
+53 passed
 ```
 
 Exécuter uniquement les tests d'intégration :
@@ -433,6 +451,18 @@ Résultat attendu :
 
 ```text
 8 passed
+```
+
+Exécuter uniquement les tests du rafraîchissement automatique :
+
+```bash
+uv run python -m pytest tests/test_refresh.py -v
+```
+
+Résultat attendu :
+
+```text
+7 passed
 ```
 
 ### Qualité du code
@@ -455,11 +485,7 @@ Vérifier le formatage :
 uv run ruff format --check
 ```
 
-Les 52 tests automatisés passent avec succès et aucune erreur n'est détectée par ruff check
-
-```bash
-uv run python -m pytest tests/test_refresh.py -v
-```
+Les 53 tests automatisés passent avec succès et aucune erreur n'est détectée par `ruff check`.
 
 ## Documentation
 
@@ -468,25 +494,3 @@ Le fichier `README.txt` présente en détail la méthodologie initiale, les éta
 ## Auteurs
 
 Jana AL JAMAL, Yousra BENYAHIA
-
-## Automatisation (TP3)
-
-### Intégration continue (CI)
-
-Le workflow GitHub Actions `tests.yml` se déclenche
-automatiquement à chaque push et pull request.
-
-Il exécute sur Linux :
-- L'installation des dépendances avec `uv sync --locked`.
-- La vérification du code avec Ruff.
-- La vérification du formatage.
-- Les 46 tests automatisés avec pytest.
-
-Une erreur volontaire a permis de vérifier que la CI
-détecte les régressions avant la fusion dans main.
-
-La gestion et le masquage des secrets GitHub Actions
-ont également été vérifiés avec une clé fictive.
-
-Les résultats sont consultables dans l'onglet Actions
-du dépôt GitHub.
