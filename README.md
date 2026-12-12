@@ -32,15 +32,18 @@ Chaque observation correspond à une variante de couleur d'un modèle.
 | `config.toml` | Configuration des chemins, URLs et paramètres |
 | `src/clothing_pipeline/config.py` | Chargement de la configuration |
 | `src/clothing_pipeline/scraping.py` | Fonctions réutilisables de collecte |
+| `src/clothing_pipeline/ingest.py` | Fonctions d'ingestion des données |
+| `src/clothing_pipeline/validate.py` | Schémas de validation des données brutes et finales avec Pandera |
 | `src/clothing_pipeline/transform.py` | Nettoyage, normalisation et traitement des matières |
+| `src/clothing_pipeline/pipeline.py` | Orchestration du pipeline de données |
 | `src/clothing_pipeline/kpis.py` | Calcul des indicateurs |
 | `src/clothing_pipeline/analysis.py` | Fonctions d'analyses statistiques |
-| `src/clothing_pipeline/ingest.py` | Fonctions d'ingestion des données |
-| `tests/test_ingest.py` | Tests des fonctions d'ingestion |
 | `data/frozen/` | Copies datées des données originales |
 | `data/raw/` | Données brutes des futures collectes live |
 | `data/processed/` | Données finales générées par le pipeline |
 | `tests/` | Tests unitaires |
+| `tests/test_ingest.py` | Tests des fonctions d'ingestion |
+| `tests/test_validate.py` | Tests de validation des données |
 | `pyproject.toml` | Configuration et dépendances du projet |
 | `uv.lock` | Versions des dépendances |
 | `requirements.txt` | Liste initiale des dépendances |
@@ -103,6 +106,8 @@ La vérification des fichiers `robots.txt` a révélé certaines restrictions co
 
 La collecte live est donc désactivée par défaut dans `config.toml` afin de respecter ces restrictions. Les fonctions de scraping restent disponibles dans le projet.
 
+La désactivation du scraping est contrôlée par le paramètre `live_enabled = false` dans le fichier `config.toml`. La fonction `load_live()` du module `ingest.py` vérifie ce paramètre avant toute requête et interrompt l'exécution si la collecte live est désactivée. Le test unitaire `test_live_disabled()` permet de vérifier ce comportement. Les fonctions de scraping sont ainsi conservées sans effectuer de nouvelles requêtes vers les sites.
+
 ### Simulation des collectes
 
 Les 6 079 observations initiales sont réparties en sept lots contenant chacun des données des quatre enseignes.
@@ -150,6 +155,47 @@ Les fonctions de transformation sont regroupées dans `transform.py` :
 - Extraction de la matière dominante et de son pourcentage.
 - Harmonisation des noms des matières.
 
+
+## Pipeline de données
+
+Le module `pipeline.py` permet d'exécuter l'ensemble du processus de traitement des données avec une seule commande.
+
+### Étapes du pipeline
+
+```text
+Ingestion → Validation brute → Transformation → Intégration → Validation finale → Sauvegarde
+```
+
+Les données brutes et finales sont validées avec Pandera. Le dataset final est sauvegardé au format Parquet dans `data/processed/clothing_products.parquet`.
+
+### Exécution en mode frozen
+
+```bash
+uv run python -m src.clothing_pipeline.pipeline --source frozen
+```
+
+Ce mode traite l'ensemble des données originales sans connexion aux sites et produit un dataset de 6 077 observations et 14 colonnes.
+
+### Exécution en mode simulation
+
+```bash
+uv run python -m src.clothing_pipeline.pipeline --source simulation --batch 1
+```
+
+Le numéro du lot varie de 1 à 7. Chaque exécution intègre les nouvelles observations aux données déjà traitées.
+
+Pour démarrer une nouvelle simulation, il faut partir d'un dossier `processed` ne contenant pas de dataset déjà généré.
+
+### Idempotence
+
+Le pipeline évite les doublons en utilisant une clé composée de l'enseigne, de la catégorie, de l'URL du produit, de la couleur et de la date de collecte.
+
+La réexécution d'un même lot ne modifie pas le contenu du dataset dans les conditions testées. Les vérifications effectuées confirment également que l'intégration des sept lots produit exactement les mêmes données que l'exécution en mode frozen.
+
+Les dates de collecte originales sont conservées. Les collectes simulées ne représentent pas de nouvelles observations réelles des sites.
+
+
+
 ## Indicateurs et analyses statistiques
 
 ### KPI
@@ -179,7 +225,8 @@ Les quatre fichiers CSV initiaux sont disponibles dans le dépôt. Il n'est donc
 
 ## Tests et qualité du code
 
-Le projet contient 15 tests unitaires couvrant les transformations, les KPI et les analyses statistiques.
+Le projet contient 37 tests unitaires couvrant les transformations, les KPI, les analyses statistiques, l'ingestion et la validation des données
+
 
 Exécuter les tests :
 
