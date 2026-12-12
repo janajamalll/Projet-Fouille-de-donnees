@@ -205,7 +205,7 @@ Les fonctions de transformation sont regroupées dans `transform.py` :
 
 - Suppression des doublons.
 - Normalisation des dates.
-- Conversion des tailles disponibles en listes.
+- Conversion des tailles disponibles en listes, suppression des tailles vides et des doublons.
 - Normalisation des compositions textiles.
 - Extraction de la matière dominante et de son pourcentage.
 - Harmonisation des noms des matières.
@@ -377,3 +377,25 @@ Le fichier `README.txt` présente en détail la méthodologie initiale, les éta
 ## Auteurs
 
 Jana AL JAMAL, Yousra BENYAHIA
+
+## Automatisation (TP3)
+
+### Intégration continue (CI)
+
+Le workflow GitHub Actions `tests.yml` se déclenche
+automatiquement à chaque push et pull request.
+
+Il exécute sur Linux :
+- L'installation des dépendances avec `uv sync --locked`.
+- La vérification du code avec Ruff.
+- La vérification du formatage.
+- Les 46 tests automatisés avec pytest.
+
+Une erreur volontaire a permis de vérifier que la CI
+détecte les régressions avant la fusion dans main.
+
+La gestion et le masquage des secrets GitHub Actions
+ont également été vérifiés avec une clé fictive.
+
+Les résultats sont consultables dans l'onglet Actions
+du dépôt GitHub.
