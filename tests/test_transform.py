@@ -60,3 +60,8 @@ def test_transform_materials_missing():
 
     assert pd.isna(result["matiere_dominante"].iloc[0])
     assert pd.isna(result["pourcentage_matiere_dominante"].iloc[0])
+
+
+def test_convertir_tailles_duplicates():
+    assert convertir_tailles("S, M, S, , L") == ["S", "M", "L"]
+    assert convertir_tailles("['S', '', 'M', 'S']") == ["S", "M"]
