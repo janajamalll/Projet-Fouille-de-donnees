@@ -18,6 +18,12 @@ from src.clothing_pipeline.kpis import (
     median_price,
     promotion_rate,
 )
+from src.clothing_pipeline.visualizations import (
+    plot_average_price_by_category_and_retailer,
+    plot_average_price_by_retailer,
+    plot_price_distribution_by_retailer,
+    plot_promotion_rate_by_retailer,
+)
 
 config = load_config()
 
@@ -176,3 +182,33 @@ with col4:
         border=True,
     )
     st.caption("Moyenne des réductions renseignées des variantes en promotion.")
+
+
+# Visualisations
+
+st.divider()
+st.header("Visualisations")
+
+st.caption(
+    "Les graphiques sont calculés à partir des observations correspondant aux filtres sélectionnés."
+)
+
+chart1, chart2 = st.columns(2)
+
+with chart1:
+    st.pyplot(plot_average_price_by_retailer(filtered_df))
+    st.caption("Comparaison des prix moyens actuels entre les enseignes.")
+
+with chart2:
+    st.pyplot(plot_price_distribution_by_retailer(filtered_df))
+    st.caption("Distribution des prix, médianes et valeurs extrêmes par enseigne.")
+
+chart3, chart4 = st.columns(2)
+
+with chart3:
+    st.pyplot(plot_promotion_rate_by_retailer(filtered_df))
+    st.caption("Pourcentage de variantes en promotion pour chaque enseigne.")
+
+with chart4:
+    st.pyplot(plot_average_price_by_category_and_retailer(filtered_df))
+    st.caption("Comparaison des prix moyens selon la catégorie et l'enseigne.")
