@@ -10,7 +10,6 @@ from src.clothing_pipeline.visualizations import (
     plot_promotion_rate_by_retailer,
 )
 
-
 PLOT_FUNCTIONS = [
     plot_average_price_by_retailer,
     plot_price_distribution_by_retailer,
