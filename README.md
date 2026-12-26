@@ -428,7 +428,7 @@ Les quatre fichiers CSV initiaux sont disponibles dans le dépôt. Il n'est donc
 
 ## Tests et qualité du code
 
-Le projet contient 91 tests automatisés, dont 70 tests unitaires couvrant les transformations, les KPI, les analyses statistiques, l'ingestion, la validation des données et les visualisations, 8 tests d'intégration du pipeline, 7 tests du rafraîchissement automatique et 6 tests de l'application Streamlit.
+Le projet contient 63 tests automatisés, dont 48 tests unitaires couvrant les transformations, les KPI, les analyses statistiques, l'ingestion et la validation des données, 8 tests d'intégration du pipeline et 7 tests du rafraîchissement automatique.
 
 ### Tests des KPI
 
@@ -500,7 +500,7 @@ uv run python -m pytest -q
 Résultat attendu :
 
 ```text
-91 passed
+63 passed
 ```
 
 Exécuter uniquement les tests d'intégration :
@@ -547,83 +547,143 @@ Vérifier le formatage :
 uv run ruff format --check
 ```
 
-Les 91 tests automatisés passent avec succès et aucune erreur n'est détectée par `ruff check`.
+Les 63 tests automatisés passent avec succès et aucune erreur n'est détectée par `ruff check`.
 
 ## Documentation
 
 Le fichier `README.txt` présente en détail la méthodologie initiale, les étapes de collecte, les traitements, les résultats et les limites du projet.
 
+## TP6 — Monitoring et automatisation
 
-## TP5 – Application Streamlit
+### Objectif
 
-Le projet propose un tableau de bord interactif permettant
-d'explorer les données du marché du prêt-à-porter.
+Le TP6 permet de surveiller automatiquement la qualité,
+la fraîcheur, la complétude et la distribution des données
+produites par le pipeline.
 
-### Lancement de l'application
+### Contrôles de monitoring
 
-Depuis la racine du projet :
+| Contrôle | Description | Bloquant |
+|---|---|---|
+| Freshness | Vérification de la dernière actualisation avec un seuil de 48 heures | Oui |
+| Completeness | Comparaison des observations attendues et présentes par enseigne | Oui |
+| Data Quality | Validation Pandera, doublons et valeurs manquantes | Oui |
+| Data Drift | Détection des changements de distribution | Non |
+
+Une fois les sept lots intégrés, aucune nouvelle actualisation
+n'est attendue. Le dépassement du seuil de fraîcheur ne constitue
+donc plus une erreur.
+
+Les valeurs manquantes autorisées par le schéma Pandera
+ne constituent pas automatiquement des erreurs bloquantes.
+
+### Détection du drift
+
+Le module `drift.py` compare les distributions des données
+de référence et du dernier lot intégré.
+
+Les méthodes utilisées sont :
+
+- Distance de Wasserstein normalisée pour les variables numériques.
+- Distance de variation totale pour les variables catégorielles.
+- Différence absolue de proportions pour les promotions.
+
+Le seuil expérimental de détection est fixé à 0,1.
+
+Le drift reste informatif et ne bloque pas le pipeline.
+Les lots simulés proviennent de la même collecte réelle :
+les différences observées ne représentent donc pas
+nécessairement une évolution du marché.
+
+### Exécution locale
 
 ```bash
-uv sync --locked
-uv run streamlit run app/streamlit_app.py
+uv run python -m src.clothing_pipeline.monitoring --check
 ```
 
-L'application est accessible sur http://localhost:8501.
+La commande retourne un code de sortie 1 lorsqu'un contrôle
+bloquant échoue, et 0 lorsque les contrôles sont validés.
 
-### Fonctionnalités
+### Rapports de monitoring
 
-- Filtres interactifs par enseigne, catégorie et date de collecte.
-- Affichage du nombre d'observations sélectionnées.
-- Prix moyen et prix médian en euros.
-- Taux de promotion et réduction moyenne en pourcentage.
-- Bandeau de fraîcheur et état du rafraîchissement simulé.
-- Gestion des valeurs manquantes et des sélections vides.
+| Fichier | Description |
+|---|---|
+| `reports/monitoring.json` | Résultats structurés exploitables par Streamlit |
+| `reports/monitoring.html` | Dashboard détaillé avec tableaux et visualisations |
 
-### Visualisations
+Le rapport HTML peut être ouvert directement dans un navigateur.
 
-Les quatre graphiques sont recalculés selon les filtres :
+### Résultats de référence
 
-- Prix moyen par enseigne.
-- Distribution des prix par enseigne (boxplot).
-- Taux de promotion par enseigne.
-- Prix moyen par catégorie et par enseigne.
+| Indicateur | Résultat |
+|---|---|
+| Observations attendues | 6 077 |
+| Observations présentes | 6 077 |
+| Lots intégrés | 7/7 |
+| Doublons | 0 |
+| Freshness | PASSED |
+| Completeness | PASSED |
+| Data Quality | PASSED |
+| Variables avec drift | 3/5 |
+| Contrôles bloquants en échec | 0 |
 
-L'application utilise le fichier Parquet produit par le pipeline,
-sans effectuer de nouvelle collecte.
+### Automatisation avec GitHub Actions
 
-### Fichiers du TP5
+Le workflow `.github/workflows/refresh.yml` est configuré
+pour exécuter les étapes suivantes :
+
+1. Installation des dépendances verrouillées.
+2. Rafraîchissement des données simulées.
+3. Exécution automatique du monitoring.
+4. Publication des rapports JSON et HTML comme artifacts.
+5. Signalement des erreurs dans GitHub Actions.
+6. Publication des données et du JSON uniquement en cas de succès.
+
+Le workflow est planifié quotidiennement à 05h17 UTC
+et peut également être déclenché manuellement.
+
+Les rapports sont conservés pendant 14 jours dans les artifacts
+GitHub Actions, y compris en cas d'échec du monitoring
+lorsque les rapports ont pu être générés.
+
+Le rapport HTML est exclu du suivi Git.
+Le rapport JSON reste versionné pour son exploitation
+dans l'application Streamlit.
+
+Les notifications par e-mail dépendent des préférences
+de notification GitHub.
+
+### Tests automatisés
+
+Le TP6 ajoute :
+
+- 29 tests pour la détection du drift.
+- 26 tests pour le monitoring.
+
+Les tests couvrent notamment les données obsolètes,
+les observations manquantes, les doublons, les prix invalides,
+les valeurs manquantes et la génération des rapports.
+
+```bash
+uv run python -m pytest tests/test_monitoring.py -v
+uv run python -m pytest tests/test_drift.py -v
+uv run python -m pytest -q
+```
+
+Le projet contient 146 tests automatisés après
+l'intégration des modules de drift et de monitoring.
+
+### Fichiers du TP6
 
 | Fichier | Rôle |
 |---|---|
-| `app/streamlit_app.py` | Application Streamlit |
-| `.streamlit/config.toml` | Configuration du thème |
-| `src/clothing_pipeline/visualizations.py` | Fonctions de visualisation |
-| `tests/test_visualizations.py` | Tests unitaires des graphiques |
-| `tests/test_app.py` | Tests automatisés de l'application |
+| `src/clothing_pipeline/monitoring.py` | Contrôles et génération des rapports |
+| `src/clothing_pipeline/drift.py` | Détection du drift |
+| `tests/test_monitoring.py` | Tests du monitoring |
+| `tests/test_drift.py` | Tests du drift |
+| `reports/monitoring.json` | Résultats du monitoring |
+| `.github/workflows/refresh.yml` | Automatisation et alertes |
 
-### Tests et qualité du code
-
-```bash
-uv run ruff check
-uv run ruff format --check
-uv run python -m pytest
-```
-
-Les tests couvrent les graphiques, les KPI, les filtres,
-le démarrage de l'application et les sélections vides.
-
-Les rafraîchissements simulés ne constituent pas
-de nouvelles collectes réelles.
-
-### Vérification de l'application
-
-L'application a été lancée depuis un nouveau clone du dépôt GitHub afin de vérifier sa reproductibilité.
-
-Les KPI, les filtres et les quatre graphiques fonctionnent correctement sans avoir à recopier de fichiers manuellement.
-
-Le workflow de rafraîchissement a également été exécuté manuellement avec succès. La simulation étant terminée, aucune nouvelle donnée n'a été ajoutée.
-
-Les 91 tests automatisés passent avec succès.
 
 ## Auteurs
 
