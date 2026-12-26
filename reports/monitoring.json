@@ -1,0 +1,146 @@
+{
+    "generated_at": "2026-12-26T23:14:14.553482+00:00",
+    "rows": 6077,
+    "freshness": {
+        "ok": true,
+        "last_batch": 7,
+        "total_batches": 7,
+        "last_refresh": "2026-12-19T10:47:46.815481+00:00",
+        "age_hours": 180.44,
+        "completed": true,
+        "threshold_hours": 48,
+        "problems": []
+    },
+    "completeness": {
+        "ok": true,
+        "expected_rows": 6077,
+        "observed_rows": 6077,
+        "by_retailer": {
+            "Bonprix": {
+                "expected": 2560,
+                "observed": 2560,
+                "missing": 0,
+                "unexpected": 0,
+                "ok": true
+            },
+            "C&A": {
+                "expected": 1719,
+                "observed": 1719,
+                "missing": 0,
+                "unexpected": 0,
+                "ok": true
+            },
+            "Pimkie": {
+                "expected": 1174,
+                "observed": 1174,
+                "missing": 0,
+                "unexpected": 0,
+                "ok": true
+            },
+            "Promod": {
+                "expected": 624,
+                "observed": 624,
+                "missing": 0,
+                "unexpected": 0,
+                "ok": true
+            }
+        },
+        "problems": []
+    },
+    "data_quality": {
+        "ok": true,
+        "duplicate_count": 0,
+        "missing_values": {
+            "enseigne": {
+                "count": 0,
+                "percentage": 0.0
+            },
+            "categorie": {
+                "count": 0,
+                "percentage": 0.0
+            },
+            "nom_produit": {
+                "count": 0,
+                "percentage": 0.0
+            },
+            "prix_actuel": {
+                "count": 0,
+                "percentage": 0.0
+            },
+            "prix_initial": {
+                "count": 4321,
+                "percentage": 71.1
+            },
+            "promotion": {
+                "count": 0,
+                "percentage": 0.0
+            },
+            "taux_reduction": {
+                "count": 4316,
+                "percentage": 71.02
+            },
+            "matiere": {
+                "count": 28,
+                "percentage": 0.46
+            },
+            "couleur": {
+                "count": 0,
+                "percentage": 0.0
+            },
+            "tailles_disponibles": {
+                "count": 0,
+                "percentage": 0.0
+            },
+            "url_produit": {
+                "count": 0,
+                "percentage": 0.0
+            },
+            "date_collecte": {
+                "count": 0,
+                "percentage": 0.0
+            },
+            "matiere_dominante": {
+                "count": 89,
+                "percentage": 1.46
+            },
+            "pourcentage_matiere_dominante": {
+                "count": 89,
+                "percentage": 1.46
+            }
+        },
+        "problems": []
+    },
+    "drift": {
+        "prix_actuel": {
+            "method": "normalized_wasserstein",
+            "score": 0.4822,
+            "threshold": 0.1,
+            "drifted": true
+        },
+        "taux_reduction": {
+            "method": "normalized_wasserstein",
+            "score": 0.1291,
+            "threshold": 0.1,
+            "drifted": true
+        },
+        "promotion": {
+            "method": "absolute_proportion_difference",
+            "score": 0.0777,
+            "threshold": 0.1,
+            "drifted": false
+        },
+        "categorie": {
+            "method": "total_variation",
+            "score": 0.6951,
+            "threshold": 0.1,
+            "drifted": true
+        },
+        "enseigne": {
+            "method": "total_variation",
+            "score": 0.0009,
+            "threshold": 0.1,
+            "drifted": false
+        }
+    },
+    "failed_checks": []
+}
