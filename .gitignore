@@ -34,3 +34,6 @@ data/raw/
 data/processed/*
 !data/processed/clothing_products.parquet
 !data/processed/refresh_state.json
+
+# Generated monitoring report
+reports/monitoring.html

@@ -1,3 +1,4 @@
+
 name: refresh data
 
 on:
@@ -26,18 +27,51 @@ jobs:
       - name: Install Python and the project, exactly as locked
         run: uv sync --locked
 
+      - name: Remove previous monitoring reports
+        run: |
+          rm -f reports/monitoring.json
+          rm -f reports/monitoring.html
+
       - name: Run the simulated refresh
+        id: refresh
         run: uv run python -m src.clothing_pipeline.refresh
 
-      - name: Commit the refreshed data, if changed
+      - name: Run data monitoring
+        id: monitoring
+        if: ${{ !cancelled() && (steps.refresh.outcome == 'success' || steps.refresh.outcome == 'failure') }}
+        run: uv run python -m src.clothing_pipeline.monitoring --check
+
+      - name: Upload monitoring reports
+        if: ${{ !cancelled() && steps.monitoring.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: monitoring-reports
+          path: |
+            reports/monitoring.json
+            reports/monitoring.html
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Report pipeline failure
+        if: ${{ failure() }}
+        run: |
+          echo "::error::Pipeline refresh or monitoring failed. Check the workflow logs and monitoring reports."
+          echo "## Pipeline failure" >> "$GITHUB_STEP_SUMMARY"
+          echo "The workflow failed. Invalid data will not be published." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit refreshed data and monitoring JSON
+        if: ${{ success() && steps.monitoring.outcome == 'success' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
           git add data/processed/clothing_products.parquet
           git add data/processed/refresh_state.json
+          git add reports/monitoring.json
+
           if git diff --cached --quiet; then
-            echo "No new data."
+            echo "No changes to publish."
           else
-            git commit -m "Refresh data $(date -u +%F)"
+            git commit -m "Refresh data and monitoring $(date -u +%F)"
             git push
           fi
