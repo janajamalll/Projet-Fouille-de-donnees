@@ -553,6 +553,68 @@ Les 63 tests automatisés passent avec succès et aucune erreur n'est détectée
 
 Le fichier `README.txt` présente en détail la méthodologie initiale, les étapes de collecte, les traitements, les résultats et les limites du projet.
 
+
+## TP5 – Application Streamlit
+
+Le projet propose un tableau de bord interactif permettant
+d'explorer les données du marché du prêt-à-porter.
+
+### Lancement de l'application
+
+Depuis la racine du projet :
+
+```bash
+uv sync --locked
+uv run streamlit run app/streamlit_app.py
+```
+
+L'application est accessible sur http://localhost:8501.
+
+### Fonctionnalités
+
+- Filtres interactifs par enseigne, catégorie et date de collecte.
+- Affichage du nombre d'observations sélectionnées.
+- Prix moyen et prix médian en euros.
+- Taux de promotion et réduction moyenne en pourcentage.
+- Bandeau de fraîcheur et état du rafraîchissement simulé.
+- Gestion des valeurs manquantes et des sélections vides.
+
+### Visualisations
+
+Les quatre graphiques sont recalculés selon les filtres :
+
+- Prix moyen par enseigne.
+- Distribution des prix par enseigne (boxplot).
+- Taux de promotion par enseigne.
+- Prix moyen par catégorie et par enseigne.
+
+L'application utilise le fichier Parquet produit par le pipeline,
+sans effectuer de nouvelle collecte.
+
+### Fichiers du TP5
+
+| Fichier | Rôle |
+|---|---|
+| `app/streamlit_app.py` | Application Streamlit |
+| `.streamlit/config.toml` | Configuration du thème |
+| `src/clothing_pipeline/visualizations.py` | Fonctions de visualisation |
+| `tests/test_visualizations.py` | Tests unitaires des graphiques |
+| `tests/test_app.py` | Tests automatisés de l'application |
+
+### Tests et qualité du code
+
+```bash
+uv run ruff check
+uv run ruff format --check
+uv run python -m pytest
+```
+
+Les tests couvrent les graphiques, les KPI, les filtres,
+le démarrage de l'application et les sélections vides.
+
+Les rafraîchissements simulés ne constituent pas
+de nouvelles collectes réelles.
+
 ## Auteurs
 
 Jana AL JAMAL, Yousra BENYAHIA
