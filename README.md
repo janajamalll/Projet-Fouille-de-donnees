@@ -428,7 +428,7 @@ Les quatre fichiers CSV initiaux sont disponibles dans le dépôt. Il n'est donc
 
 ## Tests et qualité du code
 
-Le projet contient 63 tests automatisés, dont 48 tests unitaires couvrant les transformations, les KPI, les analyses statistiques, l'ingestion et la validation des données, 8 tests d'intégration du pipeline et 7 tests du rafraîchissement automatique.
+Le projet contient 91 tests automatisés, dont 70 tests unitaires couvrant les transformations, les KPI, les analyses statistiques, l'ingestion, la validation des données et les visualisations, 8 tests d'intégration du pipeline, 7 tests du rafraîchissement automatique et 6 tests de l'application Streamlit.
 
 ### Tests des KPI
 
@@ -500,7 +500,7 @@ uv run python -m pytest -q
 Résultat attendu :
 
 ```text
-63 passed
+91 passed
 ```
 
 Exécuter uniquement les tests d'intégration :
@@ -547,7 +547,7 @@ Vérifier le formatage :
 uv run ruff format --check
 ```
 
-Les 63 tests automatisés passent avec succès et aucune erreur n'est détectée par `ruff check`.
+Les 91 tests automatisés passent avec succès et aucune erreur n'est détectée par `ruff check`.
 
 ## Documentation
 
@@ -614,6 +614,16 @@ le démarrage de l'application et les sélections vides.
 
 Les rafraîchissements simulés ne constituent pas
 de nouvelles collectes réelles.
+
+### Vérification de l'application
+
+L'application a été lancée depuis un nouveau clone du dépôt GitHub afin de vérifier sa reproductibilité.
+
+Les KPI, les filtres et les quatre graphiques fonctionnent correctement sans avoir à recopier de fichiers manuellement.
+
+Le workflow de rafraîchissement a également été exécuté manuellement avec succès. La simulation étant terminée, aucune nouvelle donnée n'a été ajoutée.
+
+Les 91 tests automatisés passent avec succès.
 
 ## Auteurs
 
