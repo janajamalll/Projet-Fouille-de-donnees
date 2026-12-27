@@ -819,6 +819,10 @@ dans l'application Streamlit.
 Les notifications par e-mail dépendent des préférences
 de notification GitHub.
 
+Les exécutions du workflow sont sérialisées grâce à une configuration
+de concurrence. Chaque exécution récupère la version la plus récente
+de la branche afin de limiter les conflits Git lors de la publication
+des données et des rapports.
 
 ### Tests automatisés
 
