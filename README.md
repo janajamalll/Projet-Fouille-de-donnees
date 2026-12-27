@@ -858,6 +858,32 @@ par Ruff.
 Des avertissements de dépréciation provenant de Seaborn et Matplotlib
 restent présents, sans empêcher l'exécution des tests.
 
+### Vérification finale et simulations d'incidents
+
+Les contrôles de monitoring ont été vérifiés manuellement
+depuis un nouveau clone du dépôt.
+
+| Scénario | Contrôle en échec | Code de sortie |
+|---|---|---:|
+| Données valides | Aucun | 0 |
+| Données obsolètes pendant une simulation incomplète | Freshness | 1 |
+| Suppression de 10 observations | Completeness | 1 |
+| Prix négatif | Data Quality | 1 |
+| Ajout d'un doublon | Completeness et Data Quality | 1 |
+
+Un incident a également été simulé dans GitHub Actions sur
+une branche temporaire. Le monitoring a détecté le prix invalide,
+les rapports JSON et HTML ont été générés et la publication
+des données a été bloquée.
+
+Deux déclenchements rapprochés du workflow ont aussi été testés
+avec succès après la correction de la récupération de la branche.
+
+En cas d'échec, les membres du groupe peuvent consulter les alertes
+et les rapports dans GitHub Actions. Les notifications par e-mail
+dépendent de leurs préférences GitHub.
+
+
 ### Fichiers du TP6
 
 | Fichier | Rôle |
