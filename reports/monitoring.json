@@ -1,12 +1,12 @@
 {
-    "generated_at": "2026-12-27T16:17:12.478599+00:00",
+    "generated_at": "2026-12-27T16:29:34.276797+00:00",
     "rows": 6077,
     "freshness": {
         "ok": true,
         "last_batch": 7,
         "total_batches": 7,
         "last_refresh": "2026-12-19T10:47:46.815481+00:00",
-        "age_hours": 197.49,
+        "age_hours": 197.7,
         "completed": true,
         "threshold_hours": 48,
         "problems": []
